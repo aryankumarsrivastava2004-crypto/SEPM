@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CollegeCraft — Campus Resource &amp; Equipment Allotment</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">CollegeCraft</div>
+          <div class="brand-sub">Resource Allotment</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Platform</div>
+        <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          <span>Executive Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="schedule" onclick="switchView('schedule')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Schedule &amp; Rooms</span>
+        </button>
+        <button class="nav-item" data-view="inventory" onclick="switchView('inventory')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>Equipment Inventory</span>
+        </button>
+        <button class="nav-item" data-view="checkout" onclick="switchView('checkout')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M9 14l2 2 4-4"/></svg>
+          <span>Check-Out &amp; Returns</span>
+          <span id="nav-pending-badge" class="nav-badge">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="role-switcher">
+          <label for="role-select" class="role-label">Active Role</label>
+          <select id="role-select" onchange="changeRole(this.value)">
+            <option value="admin">Lab Admin / Coordinator</option>
+            <option value="faculty">Faculty / Student</option>
+          </select>
+        </div>
+        <button class="btn-reset" onclick="resetDemoData()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          Reset Demo Data
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" onclick="toggleSidebar(true)" aria-label="Open menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 id="page-title" class="page-title">Executive Dashboard</h1>
+            <p id="page-subtitle" class="page-subtitle">Real-time campus space &amp; equipment allotment overview</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="live-pill">
+            <span class="live-dot"></span>
+            <span>Auto-Conflict Guard Active</span>
+          </div>
+          <button class="btn btn-primary" onclick="openBookingModal()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>New Allotment</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Toast Notification Container -->
+      <div id="toast-container" class="toast-container"></div>
+
+      <!-- Views Container -->
+      <main class="main-content">
+        <!-- VIEW 1: EXECUTIVE DASHBOARD -->
+        <section id="view-dashboard" class="view active">
+          <!-- KPI Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Total Active Bookings</span>
+                <span class="kpi-icon kpi-icon-blue">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </span>
+              </div>
+              <div id="kpi-active-bookings" class="kpi-value">0</div>
+              <div class="kpi-meta">Scheduled rooms &amp; bundled labs</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Available Rooms Now</span>
+                <span class="kpi-icon kpi-icon-green">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </span>
+              </div>
+              <div id="kpi-available-rooms" class="kpi-value">0</div>
+              <div id="kpi-total-rooms-meta" class="kpi-meta">Out of 0 campus spaces</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Checked-Out Equipment</span>
+                <span class="kpi-icon kpi-icon-amber">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                </span>
+              </div>
+              <div id="kpi-checked-out" class="kpi-value">0</div>
+              <div class="kpi-meta">Assets currently in active use</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Pending Approval Requests</span>
+                <span class="kpi-icon kpi-icon-red">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </span>
+              </div>
+              <div id="kpi-pending-requests" class="kpi-value">0</div>
+              <div class="kpi-meta">Awaiting lab admin review</div>
+            </div>
+          </div>
+
+          <!-- Quick Allocate Action Bar -->
+          <div class="card quick-allocate-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Quick Allocate — Automated Best-Match Engine</h2>
+                <p class="card-subtitle">Select requirements below and CollegeCraft will automatically assign the best conflict-free room or equipment.</p>
+              </div>
+              <span class="badge badge-available">Smart Match</span>
+            </div>
+
+            <form id="quick-allocate-form" class="quick-allocate-grid" onsubmit="handleQuickAllocate(event)">
+              <div class="form-group">
+                <label for="qa-type">Resource Type</label>
+                <select id="qa-type" required>
+                  <option value="Lab">Computer / Engineering Lab</option>
+                  <option value="Classroom">Classroom</option>
+                  <option value="Seminar Hall">Seminar Hall / Auditorium</option>
+                  <option value="Equipment">Study / Lab Equipment</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="qa-date">Date</label>
+                <input type="date" id="qa-date" required />
+              </div>
+              <div class="form-group">
+                <label for="qa-slot">Time Slot</label>
+                <select id="qa-slot" required>
+                  <option value="09:00-10:00">09:00 – 10:00</option>
+                  <option value="10:00-11:00">10:00 – 11:00</option>
+                  <option value="11:00-12:00">11:00 – 12:00</option>
+                  <option value="12:00-13:00">12:00 – 13:00</option>
+                  <option value="14:00-15:00">14:00 – 15:00</option>
+                  <option value="15:00-16:00">15:00 – 16:00</option>
+                  <option value="16:00-17:00">16:00 – 17:00</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="qa-capacity">Min Capacity / Qty</label>
+                <input type="number" id="qa-capacity" min="1" max="500" value="30" required />
+              </div>
+              <div class="form-group">
+                <label for="qa-requester">Requester / Course</label>
+                <input type="text" id="qa-requester" placeholder="e.g., CS-301 / Dr. Mehta" required />
+              </div>
+              <div class="form-group qa-submit-wrap">
+                <button type="submit" class="btn btn-primary btn-full">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  Auto-Assign
+                </button>
+              </div>
+            </form>
+
+            <div id="qa-result" class="qa-result hidden"></div>
+          </div>
+
+          <!-- Dashboard Split Grid -->
+          <div class="dashboard-split">
+            <!-- Upcoming / Active Bookings -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Today's Room Allotments</h2>
+                  <p class="card-subtitle">Live schedule snapshot with bundled equipment links</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" onclick="switchView('schedule')">View Full Timeline →</button>
+              </div>
+              <div id="dashboard-bookings-list" class="list-stack"></div>
+            </div>
+
+            <!-- Pending Approvals & Alerts -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Pending Equipment Requests</h2>
+                  <p class="card-subtitle">Quick approve or review check-out queue</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" onclick="switchView('checkout')">Manage Log →</button>
+              </div>
+              <div id="dashboard-pending-list" class="list-stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: INTERACTIVE SCHEDULE & ROOM ALLOTMENT -->
+        <section id="view-schedule" class="view">
+          <div class="card">
+            <div class="card-header wrap-header">
+              <div>
+                <h2 class="card-title">Interactive Schedule &amp; Room Allotment</h2>
+                <p class="card-subtitle">Click any open slot to book, or click an occupied slot to inspect bundled assets &amp; details.</p>
+              </div>
+              <div class="toolbar-controls">
+                <input type="date" id="schedule-date" class="input-compact" onchange="renderSchedule()" />
+                <select id="schedule-filter-type" class="input-compact" onchange="renderSchedule()">
+                  <option value="All">All Spaces</option>
+                  <option value="Classroom">Classrooms</option>
+                  <option value="Lab">Labs</option>
+                  <option value="Seminar Hall">Seminar Halls &amp; Auditoriums</option>
+                </select>
+                <button class="btn btn-outline btn-sm" onclick="simulateConflictDemo()">
+                  Test Conflict Detector
+                </button>
+              </div>
+            </div>
+
+            <div id="schedule-conflict-banner" class="conflict-banner hidden"></div>
+
+            <div class="timeline-scroll">
+              <table id="schedule-grid" class="timeline-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: EQUIPMENT & ASSET INVENTORY -->
+        <section id="view-inventory" class="view">
+          <div class="card">
+            <div class="card-header wrap-header">
+              <div>
+                <h2 class="card-title">Equipment &amp; Asset Inventory</h2>
+                <p class="card-subtitle">Real-time tracking across campus labs. Bundled lab assets automatically link when their host lab is booked.</p>
+              </div>
+              <div class="toolbar-controls">
+                <input type="text" id="inv-search" class="input-compact" placeholder="Search ID, name, location..." oninput="renderInventory()" />
+                <select id="inv-category" class="input-compact" onchange="renderInventory()">
+                  <option value="All">All Categories</option>
+                  <option value="Desktop System">Desktop Systems</option>
+                  <option value="Lab Instrument">Lab Instruments</option>
+                  <option value="Laptop">Laptops</option>
+                  <option value="Projector">Projectors</option>
+                  <option value="Lab Kit">Lab Kits</option>
+                </select>
+                <select id="inv-status" class="input-compact" onchange="renderInventory()">
+                  <option value="All">All Statuses</option>
+                  <option value="Available">Available</option>
+                  <option value="In Use">In Use</option>
+                  <option value="Under Maintenance">Under Maintenance</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Asset ID</th>
+                    <th>Equipment Name</th>
+                    <th>Category</th>
+                    <th>Location / Bundled Room</th>
+                    <th>Real-Time Status</th>
+                    <th>Assigned To</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: CHECK-OUT & RETURN LOG -->
+        <section id="view-checkout" class="view">
+          <div class="checkout-layout">
+            <!-- Request Form Card -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Request Equipment Check-Out</h2>
+                  <p class="card-subtitle">Faculty &amp; students can submit equipment requests here.</p>
+                </div>
+              </div>
+              <form id="checkout-request-form" class="vertical-form" onsubmit="handleEquipmentRequest(event)">
+                <div class="form-group">
+                  <label for="req-asset">Select Equipment</label>
+                  <select id="req-asset" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="req-user">Faculty / Student Name</label>
+                  <input type="text" id="req-user" placeholder="e.g., Prof. Anita Sharma / Roll #21CS045" required />
+                </div>
+                <div class="form-group">
+                  <label for="req-department">Department / Course</label>
+                  <input type="text" id="req-department" placeholder="e.g., Electronics &amp; Comm. (ECE-204)" required />
+                </div>
+                <div class="form-group">
+                  <label for="req-due">Expected Return Date</label>
+                  <input type="date" id="req-due" required />
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Submit Check-Out Request</button>
+              </form>
+            </div>
+
+            <!-- Log Table Card -->
+            <div class="card">
+              <div class="card-header wrap-header">
+                <div>
+                  <h2 class="card-title">Check-Out &amp; Return Log</h2>
+                  <p class="card-subtitle">Lab admins can approve, check out, and mark items returned.</p>
+                </div>
+                <div class="toolbar-controls">
+                  <select id="log-filter-status" class="input-compact" onchange="renderCheckoutLog()">
+                    <option value="All">All Requests</option>
+                    <option value="Pending">Pending Approval</option>
+                    <option value="Checked Out">Checked Out</option>
+                    <option value="Returned">Returned</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Req ID</th>
+                      <th>Asset</th>
+                      <th>Requester</th>
+                      <th>Return Due</th>
+                      <th>Status</th>
+                      <th>Admin Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="checkout-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Booking / Conflict Modal -->
+  <div id="booking-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeBookingModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title" class="modal-title">New Room &amp; Resource Allotment</h3>
+        <button class="modal-close" onclick="closeBookingModal()" aria-label="Close">&times;</button>
+      </div>
+      <form id="modal-booking-form" onsubmit="handleModalBookingSubmit(event)">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="bm-room">Room / Space</label>
+              <select id="bm-room" required onchange="checkModalConflictPreview()"></select>
+            </div>
+            <div class="form-group">
+              <label for="bm-date">Date</label>
+              <input type="date" id="bm-date" required onchange="checkModalConflictPreview()" />
+            </div>
+            <div class="form-group">
+              <label for="bm-slot">Time Slot</label>
+              <select id="bm-slot" required onchange="checkModalConflictPreview()">
+                <option value="09:00-10:00">09:00 – 10:00</option>
+                <option value="10:00-11:00">10:00 – 11:00</option>
+                <option value="11:00-12:00">11:00 – 12:00</option>
+                <option value="12:00-13:00">12:00 – 13:00</option>
+                <option value="14:00-15:00">14:00 – 15:00</option>
+                <option value="15:00-16:00">15:00 – 16:00</option>
+                <option value="16:00-17:00">16:00 – 17:00</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="bm-requester">Course / Faculty / Event</label>
+              <input type="text" id="bm-requester" placeholder="e.g., CS-202 Data Structures" required />
+            </div>
+          </div>
+
+          <div id="bm-bundle-info" class="bundle-info hidden"></div>
+          <div id="bm-conflict-alert" class="conflict-alert hidden"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeBookingModal()">Cancel</button>
+          <button type="submit" id="bm-submit-btn" class="btn btn-primary">Confirm Allotment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Booking Detail Modal -->
+  <div id="detail-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDetailModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Allotment Details</h3>
+        <button class="modal-close" onclick="closeDetailModal()" aria-label="Close">&times;</button>
+      </div>
+      <div id="detail-modal-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeDetailModal()">Close</button>
+        <button type="button" id="detail-cancel-btn" class="btn btn-danger">Release Booking</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
